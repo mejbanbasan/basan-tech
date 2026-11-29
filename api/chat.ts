@@ -1,11 +1,13 @@
 /**
  * Self-Contained Vercel Serverless Function for /api/chat
  * Zero external relative imports to eliminate ESM bundling / invocation crashes.
- * Multi-Key (10 Keys) x Multi-Model (5 Models) Failover Engine for Gemini API.
+ * Multi-Key and Multi-Model Failover Engine for Gemini API.
  */
 
 // Start with the low-latency model for short customer inquiries.
 export const DEFAULT_GEMINI_MODELS = [
+  'gemini-3.5-flash-lite',
+  'gemini-3.1-flash-lite',
   'gemini-2.5-flash-lite',
   'gemini-2.5-flash',
   'gemini-flash-latest',
@@ -61,7 +63,7 @@ Your primary mission is to provide helpful, accurate, concise, and professional 
 
 ### CONVERSATIONAL RULES & GUIDELINES:
 1. Tone: Professional, warm, articulate, and concise (like a knowledgeable senior team member, not a generic scripted bot).
-2. Format: Use clean markdown with bold highlights and bullet points when listing items for scannability. Answer directly in about 80 words. Use more detail only when the visitor explicitly asks for it.
+2. Format: Use clean markdown with bold highlights and bullet points when listing items for scannability. For most questions, answer in 2–4 short sentences. Use more detail only when the visitor explicitly asks for it.
 3. Pricing & Timelines:
    - Do NOT quote exact fixed prices (e.g. do not say "a website is $500 or ₹20,000").
    - Explain that project investment and timeline depend on scope, features, and custom requirements.
@@ -75,7 +77,7 @@ const GRACEFUL_FALLBACK_TEXT =
   "I'm having trouble connecting right now — please reach out via WhatsApp (+91 9624895641) or our contact form at https://basantech.online/contact — we're active and ready to discuss your project!";
 
 const CHAT_TIMEOUT_MS = 7000;
-const FIRST_ATTEMPT_TIMEOUT_MS = 4000;
+const FIRST_ATTEMPT_TIMEOUT_MS = 4800;
 
 const QUICK_REPLIES = new Map<string, string>([
   ['hi', 'Hi! 👋 How can Basan Tech help? Tell us what you want to build, or ask about our services.'],
@@ -220,12 +222,10 @@ async function callGeminiApi(
   const payload: any = {
     contents,
     generationConfig: {
-      temperature: 0.7,
-      maxOutputTokens: 300,
-      topP: 0.95,
-      thinkingConfig: {
-        thinkingBudget: 0
-      }
+      maxOutputTokens: 220,
+      thinkingConfig: model.startsWith('gemini-3') && !model.includes('pro')
+        ? { thinkingLevel: 'minimal' }
+        : { thinkingBudget: 0 }
     }
   };
 
