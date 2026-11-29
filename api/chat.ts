@@ -4,11 +4,11 @@
  * Multi-Key (10 Keys) x Multi-Model (5 Models) Failover Engine for Gemini API.
  */
 
-// 5 default Gemini models in priority order: prioritizing gemini-2.5-flash first for instant response
+// Start with the low-latency model for short customer inquiries.
 export const DEFAULT_GEMINI_MODELS = [
+  'gemini-2.5-flash-lite',
   'gemini-2.5-flash',
   'gemini-flash-latest',
-  'gemini-2.5-flash-lite',
   'gemini-3.5-flash',
   'gemini-2.5-pro'
 ];
@@ -61,7 +61,7 @@ Your primary mission is to provide helpful, accurate, concise, and professional 
 
 ### CONVERSATIONAL RULES & GUIDELINES:
 1. Tone: Professional, warm, articulate, and concise (like a knowledgeable senior team member, not a generic scripted bot).
-2. Format: Use clean markdown with bold highlights and bullet points when listing items for scannability. Keep responses compact (2-3 concise paragraphs or bullet points).
+2. Format: Use clean markdown with bold highlights and bullet points when listing items for scannability. Answer directly in about 80 words. Use more detail only when the visitor explicitly asks for it.
 3. Pricing & Timelines:
    - Do NOT quote exact fixed prices (e.g. do not say "a website is $500 or ₹20,000").
    - Explain that project investment and timeline depend on scope, features, and custom requirements.
@@ -74,7 +74,19 @@ Your primary mission is to provide helpful, accurate, concise, and professional 
 const GRACEFUL_FALLBACK_TEXT =
   "I'm having trouble connecting right now — please reach out via WhatsApp (+91 9624895641) or our contact form at https://basantech.online/contact — we're active and ready to discuss your project!";
 
-const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+const CHAT_TIMEOUT_MS = 7000;
+const FIRST_ATTEMPT_TIMEOUT_MS = 4000;
+
+const QUICK_REPLIES = new Map<string, string>([
+  ['hi', 'Hi! 👋 How can Basan Tech help? Tell us what you want to build, or ask about our services.'],
+  ['hello', 'Hello! 👋 How can Basan Tech help? Tell us what you want to build, or ask about our services.'],
+  ['what services do you offer', '**Basan Tech** builds websites, Android & iOS apps, custom software, desktop apps, e-commerce platforms, and AI solutions. What are you looking to build?'],
+  ['how much does a custom project cost', 'Cost depends on the features, scope, and timeline. Share what you want to build and we can provide a free project estimate. You can also message us at https://wa.me/919624895641.'],
+  ['tell me about city care clinic crm', '**City Care Clinic CRM** is a practice management dashboard for multi-doctor scheduling, revenue tracking, and payment reconciliation. Are you looking for a similar system for your clinic?'],
+  ['do you build mobile apps for ios & android', 'Yes. **Basan Tech** builds Android and iOS apps with React Native and Flutter and can help publish them to Google Play and the App Store. What kind of app do you have in mind?'],
+  ['how do we start a project with you', 'Tell us what you want to build, which features you need, and your target timeline. We offer free initial scoping and proposals. Reach us at https://basantech.online/contact or https://wa.me/919624895641.']
+]);
+QUICK_REPLIES.set('what services does basan tech offer', QUICK_REPLIES.get('what services do you offer')!);
 
 export interface ApiKeyEntry {
   id: string;
@@ -155,7 +167,8 @@ async function callGeminiApi(
   model: string,
   systemPrompt: string,
   history: Array<{ role: string; text: string }>,
-  latestMessage: string
+  latestMessage: string,
+  signal: AbortSignal
 ): Promise<{ success: boolean; text?: string; status?: number; error?: string }> {
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${apiKey}`;
 
@@ -208,7 +221,7 @@ async function callGeminiApi(
     contents,
     generationConfig: {
       temperature: 0.7,
-      maxOutputTokens: 550,
+      maxOutputTokens: 300,
       topP: 0.95,
       thinkingConfig: {
         thinkingBudget: 0
@@ -223,9 +236,6 @@ async function callGeminiApi(
   }
 
   const sendRequest = async (bodyPayload: any) => {
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 8000);
-
     try {
       const response = await fetch(url, {
         method: 'POST',
@@ -233,16 +243,14 @@ async function callGeminiApi(
           'Content-Type': 'application/json'
         },
         body: JSON.stringify(bodyPayload),
-        signal: controller.signal
+        signal
       });
-
-      clearTimeout(timeoutId);
 
       if (!response.ok) {
         let errorDetail = '';
         try {
           const errJson = await response.json();
-          errorDetail = errJson.error?.message || response.statusText;
+          errorDetail = errJson?.error?.message || response.statusText;
         } catch {
           errorDetail = response.statusText;
         }
@@ -250,14 +258,16 @@ async function callGeminiApi(
       }
 
       const data = await response.json();
-      const candidateText = data.candidates?.[0]?.content?.parts?.[0]?.text;
+      const candidateText = data.candidates?.[0]?.content?.parts
+        ?.filter((part: { thought?: boolean }) => !part.thought)
+        .map((part: { text?: string }) => part.text ?? '')
+        .join('');
       return { ok: true, status: response.status, text: candidateText };
     } catch (err: any) {
-      clearTimeout(timeoutId);
       return {
         ok: false,
         status: 0,
-        errorDetail: err.name === 'AbortError' ? 'Request timed out after 8s' : err.message || 'Network error'
+        errorDetail: signal.aborted ? 'Chat request timed out' : err.message || 'Network error'
       };
     }
   };
@@ -265,14 +275,14 @@ async function callGeminiApi(
   let res = await sendRequest(payload);
 
   // If rejected with 400 mentioning thinkingConfig or thinkingBudget, retry without thinkingConfig
-  if (!res.ok && res.status === 400 && payload.generationConfig?.thinkingConfig && /thinking/i.test(res.errorDetail)) {
+  if (!signal.aborted && !res.ok && res.status === 400 && payload.generationConfig?.thinkingConfig && /thinking/i.test(res.errorDetail)) {
     const fallbackPayload = JSON.parse(JSON.stringify(payload));
     delete fallbackPayload.generationConfig.thinkingConfig;
     res = await sendRequest(fallbackPayload);
   }
 
   // If rejected with 400 mentioning system_instruction, retry by prepending system instructions to first user turn
-  if (!res.ok && res.status === 400 && payload.system_instruction && res.errorDetail.toLowerCase().includes('system_instruction')) {
+  if (!signal.aborted && !res.ok && res.status === 400 && payload.system_instruction && res.errorDetail.toLowerCase().includes('system_instruction')) {
     const fallbackContents = JSON.parse(JSON.stringify(contents));
     if (fallbackContents.length > 0 && fallbackContents[0].role === 'user') {
       fallbackContents[0].parts[0].text = `[Instructions: ${systemPrompt}]\n\n${fallbackContents[0].parts[0].text}`;
@@ -300,7 +310,7 @@ async function callGeminiApi(
  */
 export async function processChatRequest(body: any): Promise<any> {
   const timestamp = new Date().toISOString();
-  const message = body?.message?.trim();
+  const message = typeof body?.message === 'string' ? body.message.trim() : '';
   const history = Array.isArray(body?.history) ? body.history : [];
 
   if (!message) {
@@ -311,73 +321,56 @@ export async function processChatRequest(body: any): Promise<any> {
     };
   }
 
+  const quickReply = QUICK_REPLIES.get(message.toLowerCase().replace(/\s+/g, ' ').replace(/[.!?]+$/, ''));
+  if (quickReply) {
+    return { success: true, reply: quickReply, timestamp };
+  }
+
   const apiKeys = getGeminiApiKeys();
   const models = getGeminiModels();
-
-  let successfulReply: string | null = null;
-  let successfulKeyId = '';
-  let successfulModel = '';
+  const deadline = performance.now() + CHAT_TIMEOUT_MS;
+  let attempts = 0;
   let lastRecordedError = '';
 
   if (apiKeys.length === 0) {
     console.warn('[Chat API] No Gemini API keys found in environment variables (GEMINI_API_KEY_1 ... GEMINI_API_KEY_10).');
     lastRecordedError = 'No API keys configured in environment (GEMINI_API_KEY_1 ... GEMINI_API_KEY_10)';
   } else {
-    // Outer loop: Keys (Key 1 -> Key 2 -> ... -> Key 10)
-    for (let k = 0; k < apiKeys.length; k++) {
-      const currentKey = apiKeys[k];
+    for (const currentKey of apiKeys) {
+      for (const currentModel of models) {
+        const remainingMs = Math.ceil(deadline - performance.now());
+        if (remainingMs <= 0) break;
 
-      // Inner loop: 5 Models (Model 1 -> Model 2 -> ... -> Model 5)
-      for (let m = 0; m < models.length; m++) {
-        const currentModel = models[m];
-
+        const timeoutMs = attempts++ === 0
+          ? Math.min(remainingMs, FIRST_ATTEMPT_TIMEOUT_MS)
+          : remainingMs;
         const result = await callGeminiApi(
           currentKey.key,
           currentModel,
           SYSTEM_PROMPT,
           history,
-          message
+          message,
+          AbortSignal.timeout(timeoutMs)
         );
 
         if (result.success && result.text) {
-          successfulReply = result.text;
-          successfulKeyId = currentKey.id;
-          successfulModel = currentModel;
-
-          console.log(`[Chat API Success] Responded via ${successfulKeyId} on model "${successfulModel}".`);
-          break;
-        } else {
-          lastRecordedError = `${currentKey.id} + ${currentModel}: ${result.error}`;
-          console.warn(`[Chat API Failover] ${lastRecordedError}.`);
-
-          // If the key is invalid or quota is completely exhausted for this project/account,
-          // testing subsequent models on the same dead key wastes time. Switch to next key immediately.
-          const isKeyExhausted =
-            result.status === 403 ||
-            (result.status === 400 && /API_KEY_INVALID|key not valid/i.test(result.error || '')) ||
-            (result.status === 429 && /quota|exhausted|resource/i.test(result.error || ''));
-
-          if (isKeyExhausted) {
-            console.warn(`[Chat API Failover] Key ${currentKey.id} quota/auth exhausted. Switching to next key immediately.`);
-            break;
-          }
-
-          await sleep(50);
+          console.log(`[Chat API Success] Responded via ${currentKey.id} on model "${currentModel}".`);
+          return { success: true, reply: result.text, timestamp };
         }
+
+        lastRecordedError = `${currentKey.id} + ${currentModel}: ${result.error}`;
+        console.warn(`[Chat API Failover] ${lastRecordedError}.`);
+
+        // Authentication and project quota errors are handled by trying the next key.
+        const isKeyExhausted =
+          result.status === 403 ||
+          (result.status === 400 && /API_KEY_INVALID|key not valid/i.test(result.error || '')) ||
+          (result.status === 429 && /quota|exhausted|resource/i.test(result.error || ''));
+        if (isKeyExhausted) break;
       }
 
-      if (successfulReply) break;
-
-      console.warn(`[Chat API Failover] All models exhausted for ${currentKey.id}. Switching to next key...`);
+      if (performance.now() >= deadline) break;
     }
-  }
-
-  if (successfulReply) {
-    return {
-      success: true,
-      reply: successfulReply,
-      timestamp
-    };
   }
 
   // Graceful fallback with diagnostic info for debugging
