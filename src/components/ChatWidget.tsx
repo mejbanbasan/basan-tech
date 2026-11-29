@@ -29,6 +29,7 @@ interface ChatWidgetProps {
 }
 
 const STORAGE_KEY = 'basantech_chat_history_v3';
+const CHAT_REQUEST_TIMEOUT_MS = 9500;
 
 const INITIAL_WELCOME: Message = {
   id: 'welcome-0',
@@ -74,6 +75,13 @@ export const ChatWidget: React.FC<ChatWidgetProps> = ({ onNavigate }) => {
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const mobileContainerRef = useRef<HTMLDivElement>(null);
+  const requestRef = useRef<AbortController | null>(null);
+
+  useEffect(() => () => {
+    const request = requestRef.current;
+    requestRef.current = null;
+    request?.abort();
+  }, []);
 
   // Check mobile viewport width (<640px)
   useEffect(() => {
@@ -163,6 +171,10 @@ export const ChatWidget: React.FC<ChatWidgetProps> = ({ onNavigate }) => {
 
   const handleClearHistory = () => {
     if (window.confirm('Clear your chat history and start a fresh session?')) {
+      const request = requestRef.current;
+      requestRef.current = null;
+      request?.abort();
+      setIsLoading(false);
       const reset = [
         {
           ...INITIAL_WELCOME,
@@ -178,7 +190,11 @@ export const ChatWidget: React.FC<ChatWidgetProps> = ({ onNavigate }) => {
   const sendMessage = async (textToSend?: string) => {
     const rawText = textToSend !== undefined ? textToSend : input;
     const cleanText = rawText.trim();
-    if (!cleanText || isLoading) return;
+    if (!cleanText || requestRef.current) return;
+
+    const controller = new AbortController();
+    requestRef.current = controller;
+    const timeoutId = window.setTimeout(() => controller.abort(), CHAT_REQUEST_TIMEOUT_MS);
 
     const userTimestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
     const userMessage: Message = {
@@ -205,6 +221,7 @@ export const ChatWidget: React.FC<ChatWidgetProps> = ({ onNavigate }) => {
 
       const res = await fetch('/api/chat', {
         method: 'POST',
+        signal: controller.signal,
         headers: {
           'Content-Type': 'application/json'
         },
@@ -215,6 +232,7 @@ export const ChatWidget: React.FC<ChatWidgetProps> = ({ onNavigate }) => {
       });
 
       const data = await res.json();
+      if (requestRef.current !== controller) return;
       const assistantTimestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
       if (data && data.reply) {
@@ -234,6 +252,7 @@ export const ChatWidget: React.FC<ChatWidgetProps> = ({ onNavigate }) => {
         throw new Error(data?.error || 'No reply received');
       }
     } catch {
+      if (requestRef.current !== controller) return;
       // Graceful local fallback if network or server error occurs
       const assistantTimestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
       setMessages((prev) => [
@@ -249,7 +268,11 @@ export const ChatWidget: React.FC<ChatWidgetProps> = ({ onNavigate }) => {
         }
       ]);
     } finally {
-      setIsLoading(false);
+      window.clearTimeout(timeoutId);
+      if (requestRef.current === controller) {
+        requestRef.current = null;
+        setIsLoading(false);
+      }
     }
   };
 
