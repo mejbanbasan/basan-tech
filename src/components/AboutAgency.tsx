@@ -145,22 +145,6 @@ export const AboutAgency: React.FC<AboutAgencyProps> = ({
 
         </div>
 
-        {isAboutPage && (
-          <section className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 flex flex-col sm:flex-row gap-4 sm:items-start" aria-labelledby="founder-heading">
-            <div aria-hidden="true" className="w-14 h-14 shrink-0 rounded-xl bg-[#022A4E] text-white font-bold flex items-center justify-center">MB</div>
-            <div className="space-y-2">
-              <h2 id="founder-heading" className="text-xl font-bold text-[#022A4E]">Mejban Basan</h2>
-              <p className="text-sm font-semibold text-emerald-800">Founder &amp; Software Developer</p>
-              <p className="max-w-2xl text-sm leading-relaxed text-slate-600">
-                I started Basan Tech to help businesses turn everyday problems into practical websites, apps, and software. You can speak directly with me about what you want to build.
-              </p>
-              <a className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#0A66C2] hover:underline" href="https://www.linkedin.com/company/basantech/">
-                <Linkedin className="w-4 h-4" /> Basan Tech on LinkedIn
-              </a>
-            </div>
-          </section>
-        )}
-
         {/* 4 Core Principles */}
         <div className="space-y-8">
           <div className="max-w-2xl space-y-2">
