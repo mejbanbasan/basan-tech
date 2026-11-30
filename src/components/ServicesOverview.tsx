@@ -33,6 +33,8 @@ export const ServicesOverview: React.FC<ServicesOverviewProps> = ({
     }
   };
 
+  const Heading = showBreadcrumb ? 'h1' : 'h2';
+
   return (
     <section
       id="services-section"
@@ -71,9 +73,9 @@ export const ServicesOverview: React.FC<ServicesOverviewProps> = ({
               </span>
             </div>
 
-            <h2 className="text-3xl sm:text-5xl font-bold tracking-tight text-[#022A4E] leading-[1.15]">
+            <Heading className="text-3xl sm:text-5xl font-bold tracking-tight text-[#022A4E] leading-[1.15]">
               Software Engineering &amp; Digital Services
-            </h2>
+            </Heading>
 
             <p className="text-slate-600 text-base sm:text-lg leading-relaxed max-w-2xl font-normal">
               We design and engineer dependable digital solutions for businesses worldwide. Every service includes full source code ownership, clean architecture, and direct developer communication.
@@ -163,7 +165,7 @@ export const ServicesOverview: React.FC<ServicesOverviewProps> = ({
                 }}
                 className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#022A4E] group-hover:text-[#00976C] transition-colors cursor-pointer"
               >
-                <span>Learn more</span>
+                <span>Discuss this service</span>
                 <ArrowUpRight className="w-4 h-4 text-[#00976C] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
               </a>
             </div>
@@ -254,7 +256,7 @@ export const ServicesOverview: React.FC<ServicesOverviewProps> = ({
                 }}
                 className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#022A4E] group-hover:text-[#00976C] transition-colors cursor-pointer"
               >
-                <span>Learn more</span>
+                <span>Discuss this service</span>
                 <ArrowUpRight className="w-4 h-4 text-[#00976C] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
               </a>
             </div>
@@ -324,7 +326,7 @@ export const ServicesOverview: React.FC<ServicesOverviewProps> = ({
                 }}
                 className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#022A4E] group-hover:text-[#00976C] transition-colors cursor-pointer"
               >
-                <span>Learn more</span>
+                <span>Discuss this service</span>
                 <ArrowUpRight className="w-4 h-4 text-[#00976C] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
               </a>
             </div>
@@ -394,7 +396,7 @@ export const ServicesOverview: React.FC<ServicesOverviewProps> = ({
                 }}
                 className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#022A4E] group-hover:text-[#00976C] transition-colors cursor-pointer"
               >
-                <span>Learn more</span>
+                <span>Discuss this service</span>
                 <ArrowUpRight className="w-4 h-4 text-[#00976C] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
               </a>
             </div>
@@ -464,7 +466,7 @@ export const ServicesOverview: React.FC<ServicesOverviewProps> = ({
                 }}
                 className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#022A4E] group-hover:text-[#00976C] transition-colors cursor-pointer"
               >
-                <span>Learn more</span>
+                <span>Discuss this service</span>
                 <ArrowUpRight className="w-4 h-4 text-[#00976C] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
               </a>
             </div>
@@ -521,7 +523,7 @@ export const ServicesOverview: React.FC<ServicesOverviewProps> = ({
                 }}
                 className="inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full text-xs sm:text-sm font-bold text-[#022A4E] bg-white hover:bg-emerald-50 transition-all duration-200 shadow-xs hover:shadow-md cursor-pointer"
               >
-                <span>Learn more &amp; Inquire</span>
+                <span>Discuss this service</span>
                 <ArrowUpRight className="w-4 h-4 text-[#00976C]" />
               </a>
             </div>

@@ -73,9 +73,10 @@ export const InsightsList: React.FC<InsightsListProps> = ({ onNavigate, showBrea
         {/* Featured Article Hero Card */}
         {selectedCategory === 'All' && (
           <div className="mb-14">
-            <div
-              onClick={() => onNavigate('insight-detail', featuredArticle.slug)}
-              className="group relative rounded-3xl bg-white border border-slate-200 p-6 sm:p-10 hover:border-[#00976C] transition-all duration-300 cursor-pointer shadow-xs hover:shadow-lg hover:-translate-y-0.5 overflow-hidden"
+            <a
+              href={`/insights/${featuredArticle.slug}`}
+              onClick={(e) => { e.preventDefault(); onNavigate('insight-detail', featuredArticle.slug); }}
+              className="group block relative rounded-3xl bg-white border border-slate-200 p-6 sm:p-10 hover:border-[#00976C] transition-all duration-300 cursor-pointer shadow-xs hover:shadow-lg hover:-translate-y-0.5 overflow-hidden"
             >
               <div className="absolute top-0 right-0 w-96 h-96 bg-gradient-to-bl from-emerald-50 via-teal-50/30 to-transparent rounded-full -mr-20 -mt-20 pointer-events-none opacity-60 group-hover:opacity-100 transition-opacity" />
 
@@ -136,7 +137,7 @@ export const InsightsList: React.FC<InsightsListProps> = ({ onNavigate, showBrea
                   </span>
                 </div>
               </div>
-            </div>
+            </a>
           </div>
         )}
 
@@ -160,9 +161,10 @@ export const InsightsList: React.FC<InsightsListProps> = ({ onNavigate, showBrea
         {/* Articles Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
           {filteredArticles.map((article) => (
-            <article
+            <a
               key={article.slug}
-              onClick={() => onNavigate('insight-detail', article.slug)}
+              href={`/insights/${article.slug}`}
+              onClick={(e) => { e.preventDefault(); onNavigate('insight-detail', article.slug); }}
               className="group rounded-3xl bg-white border border-slate-200 hover:border-[#00976C] p-6 sm:p-7 transition-all duration-300 flex flex-col justify-between cursor-pointer shadow-xs hover:shadow-md hover:-translate-y-1"
             >
               <div className="space-y-4">
@@ -216,7 +218,7 @@ export const InsightsList: React.FC<InsightsListProps> = ({ onNavigate, showBrea
                   <ArrowUpRight className="w-4 h-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
                 </div>
               </div>
-            </article>
+            </a>
           ))}
         </div>
 

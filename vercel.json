@@ -37,10 +37,47 @@
       ]
     }
   ],
-  "rewrites": [
+  "cleanUrls": true,
+  "redirects": [
     {
-      "source": "/((?!api/).*)",
-      "destination": "/"
+      "source": "/portfolio",
+      "destination": "/work",
+      "permanent": true
+    },
+    {
+      "source": "/blog",
+      "destination": "/insights",
+      "permanent": true
+    },
+    {
+      "source": "/articles",
+      "destination": "/insights",
+      "permanent": true
+    },
+    {
+      "source": "/privacy",
+      "destination": "/privacy-policy",
+      "permanent": true
+    },
+    {
+      "source": "/terms",
+      "destination": "/terms-of-service",
+      "permanent": true
+    },
+    {
+      "source": "/services/web-dev",
+      "destination": "/services/website-dev",
+      "permanent": true
+    },
+    {
+      "source": "/services/mobile-app",
+      "destination": "/services/app-dev",
+      "permanent": true
+    },
+    {
+      "source": "/services/ecommerce",
+      "destination": "/services/ecommerce-dev",
+      "permanent": true
     }
   ]
 }

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { PageView, ServiceId } from '../types';
+import { submitInquiry } from '../contactInquiry';
 import {
   Send,
   Shield,
@@ -80,39 +81,32 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [submitError, setSubmitError] = useState(false);
+  const Heading = showBreadcrumb ? 'h1' : 'h2';
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!fullName || !email || !projectDetails) return;
+    if (isSubmitting || !fullName.trim() || !email.trim() || !projectDetails.trim()) return;
 
     setIsSubmitting(true);
+    setSubmitError(false);
 
     try {
-      await fetch('https://formsubmit.co/ajax/basantech1@gmail.com', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Accept': 'application/json'
-        },
-        body: JSON.stringify({
-          name: fullName,
-          email: email,
-          phone: phone || 'Not provided',
-          company: company || 'Not provided',
-          projectType: projectType || 'General Inquiry',
-          message: projectDetails,
-          _subject: `New Project Inquiry: [${fullName}] - ${projectType || 'Software Development'} | Basan Tech`,
-          _replyto: email,
-          _template: 'table',
-          _captcha: 'false'
-        })
-      }).catch(() => { });
+      await submitInquiry({
+        name: fullName.trim(),
+        email: email.trim(),
+        phone: phone.trim(),
+        company: company.trim(),
+        projectType,
+        message: projectDetails.trim()
+      });
+      setSubmitted(true);
     } catch {
-      // Ignore background network issues
+      setSubmitError(true);
+      return;
+    } finally {
+      setIsSubmitting(false);
     }
-
-    setIsSubmitting(false);
-    setSubmitted(true);
 
     // Trigger celebratory confetti (dynamically imported to avoid bundle bloat)
     try {
@@ -161,9 +155,9 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
             <div className="bg-white border border-zinc-200/90 rounded-2xl p-6 sm:p-10 shadow-sm">
 
               <div className="mb-8">
-                <h2 className="text-2xl sm:text-3xl font-bold font-display text-zinc-950 tracking-tight">
+                <Heading className="text-2xl sm:text-3xl font-bold font-display text-zinc-950 tracking-tight">
                   Send us a message
-                </h2>
+                </Heading>
                 <p className="text-zinc-600 text-sm mt-1.5 leading-relaxed">
                   Tell us a bit about what you are working on. Submissions are delivered directly to <strong className="text-zinc-900 font-semibold">basantech1@gmail.com</strong>.
                 </p>
@@ -180,7 +174,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
                       Message Sent Successfully!
                     </h3>
                     <p className="text-slate-600 text-sm sm:text-base leading-relaxed">
-                      Thank you, <strong>{fullName}</strong>. Your message has been sent to <strong>basantech1@gmail.com</strong>. Our team will review your inquiry and get back to you within 24 hours.
+                      Thank you, <strong>{fullName}</strong>. We received your inquiry. Our team will review your inquiry and get back to you within 24 hours.
                     </p>
                   </div>
 
@@ -344,6 +338,14 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
                     </div>
                   </div>
 
+                  {submitError && (
+                    <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-900">
+                      We couldn’t confirm delivery. Your details are still here. Try again or{' '}
+                      <a className="font-semibold underline" href="https://wa.me/919624895641" target="_blank" rel="noopener noreferrer">
+                        contact us on WhatsApp
+                      </a>.
+                    </p>
+                  )}
                 </form>
               )}
 

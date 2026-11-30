@@ -1,11 +1,10 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { PageView, ServiceId } from '../types';
 import { SERVICES_DATA } from '../data/servicesData';
 import {
   ArrowUpRight,
   Mail,
   Phone,
-  Check,
   Instagram,
   Linkedin,
   MessageCircle,
@@ -19,29 +18,6 @@ interface FooterProps {
 }
 
 export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
-  const [newsletterEmail, setNewsletterEmail] = useState('');
-  const [subscribed, setSubscribed] = useState(false);
-
-  const handleSubscribe = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!newsletterEmail || !newsletterEmail.includes('@')) return;
-
-    setSubscribed(true);
-    try {
-      const confettiModule = await import('canvas-confetti');
-      const confettiFn = confettiModule.default;
-      if (typeof confettiFn === 'function') {
-        confettiFn({
-          particleCount: 40,
-          spread: 50,
-          origin: { y: 0.85 }
-        });
-      }
-    } catch {
-      // Ignore if canvas is restricted
-    }
-  };
-
   return (
     <footer id="basan-footer" className="bg-white border-t border-slate-200 pt-16 pb-12">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -244,7 +220,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                   onClick={(e) => { e.preventDefault(); onNavigate('testimonials'); }}
                   className="hover:text-[#00976C] transition-colors cursor-pointer inline-block"
                 >
-                  Client Reviews &amp; Results
+                  Client Commitments
                 </a>
               </li>
               <li>
@@ -319,38 +295,6 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
               </a>
             </div>
 
-            {/* Newsletter */}
-            <div className="pt-2">
-              {subscribed ? (
-                <div className="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 flex items-center gap-2">
-                  <Check className="w-4 h-4 text-[#00976C] shrink-0" />
-                  <span>Subscribed to engineering updates!</span>
-                </div>
-              ) : (
-                <form onSubmit={handleSubscribe} className="space-y-1.5">
-                  <label htmlFor="footer-newsletter-email" className="sr-only">
-                    Work email address for updates
-                  </label>
-                  <div className="flex items-center gap-1.5">
-                    <input
-                      type="email"
-                      id="footer-newsletter-email"
-                      value={newsletterEmail}
-                      onChange={(e) => setNewsletterEmail(e.target.value)}
-                      placeholder="work@company.com"
-                      required
-                      className="w-full px-3 py-2.5 min-h-[44px] text-xs bg-slate-50 border border-slate-200 rounded-xl text-slate-900 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-[#022A4E] transition-colors"
-                    />
-                    <button
-                      type="submit"
-                      className="px-4 py-2.5 min-h-[44px] rounded-xl bg-[#00976C] text-white text-xs font-semibold hover:bg-[#00825B] transition-colors shrink-0 cursor-pointer shadow-xs flex items-center justify-center"
-                    >
-                      Join
-                    </button>
-                  </div>
-                </form>
-              )}
-            </div>
 
           </div>
 

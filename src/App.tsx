@@ -55,11 +55,12 @@ const normalizeServiceId = (rawId: string): ServiceId | null => {
 };
 
 // Helper to determine active page and service from URL pathname & hash
-const getRouteFromLocation = (): { page: PageView; serviceId?: ServiceId; articleSlug?: string } => {
-  if (typeof window === 'undefined') return { page: 'home' };
-
-  const pathname = window.location.pathname.toLowerCase();
-  const hash = window.location.hash.replace('#', '').replace(/^\//, '').toLowerCase();
+export const getRouteFromLocation = (
+  path = '/',
+  fragment = ''
+): { page: PageView; serviceId?: ServiceId; articleSlug?: string } => {
+  const pathname = path.toLowerCase();
+  const hash = fragment.replace('#', '').replace(/^\//, '').toLowerCase();
 
   // 1. Check for /services/:id path (e.g. /services/app-dev or /services/app-dev/)
   const serviceMatch = pathname.match(/^\/services\/([a-z0-9-]+)\/?$/);
@@ -115,17 +116,161 @@ const getRouteFromLocation = (): { page: PageView; serviceId?: ServiceId; articl
   return { page: 'home' };
 };
 
-export default function App() {
-  const initialRoute = getRouteFromLocation();
+export function getPageMetadata(currentPage: PageView, selectedServiceId?: ServiceId, selectedArticleSlug?: string) {
+  let pageTitle = 'Basan Tech — Custom Software, Web & Mobile App Development Studio';
+  let metaDescription = 'Basan Tech is an engineering studio building custom software, high-performance web applications, mobile apps, and AI solutions with 100% client code ownership.';
+  let canonicalUrl = 'https://basantech.online/';
+  let breadcrumbs: { name: string; url: string }[] = [
+    { name: 'Home', url: 'https://basantech.online/' }
+  ];
+
+  switch (currentPage) {
+    case 'home':
+      pageTitle = 'Basan Tech — Custom Software, Web & Mobile App Development Studio';
+      metaDescription = 'Basan Tech is an engineering studio building custom software, high-performance web applications, mobile apps, and AI solutions with 100% client code ownership.';
+      canonicalUrl = 'https://basantech.online/';
+      breadcrumbs = [{ name: 'Home', url: 'https://basantech.online/' }];
+      break;
+    case 'services':
+      pageTitle = 'Engineering Services & Digital Solutions — Basan Tech';
+      metaDescription = 'Explore Basan Tech software engineering practices: custom web development, mobile applications, bespoke software, desktop systems, e-commerce, and AI solutions.';
+      canonicalUrl = 'https://basantech.online/services';
+      breadcrumbs = [
+        { name: 'Home', url: 'https://basantech.online/' },
+        { name: 'Services', url: 'https://basantech.online/services' }
+      ];
+      break;
+    case 'service-detail': {
+      const currentService = SERVICES_DATA.find(s => s.id === selectedServiceId);
+      if (currentService) {
+        pageTitle = `${currentService.title} Services — Basan Tech`;
+        metaDescription = `Basan Tech engineers high-performance ${currentService.title.toLowerCase()}: ${currentService.shortDescription}`;
+        canonicalUrl = `https://basantech.online/services/${currentService.id}`;
+        breadcrumbs = [
+          { name: 'Home', url: 'https://basantech.online/' },
+          { name: 'Services', url: 'https://basantech.online/services' },
+          { name: currentService.title, url: canonicalUrl }
+        ];
+      } else {
+        pageTitle = 'Software Engineering Services — Basan Tech';
+        metaDescription = 'Explore custom software, mobile apps, and web application engineering services by Basan Tech.';
+        canonicalUrl = 'https://basantech.online/services';
+        breadcrumbs = [
+          { name: 'Home', url: 'https://basantech.online/' },
+          { name: 'Services', url: 'https://basantech.online/services' }
+        ];
+      }
+      break;
+    }
+    case 'portfolio':
+      pageTitle = 'Work & Case Studies — Live Software & Web Platforms | Basan Tech';
+      metaDescription = 'Explore production software, clinical CRMs, e-commerce platforms, and web applications engineered by Basan Tech. Verified client case studies and live platforms.';
+      canonicalUrl = 'https://basantech.online/work';
+      breadcrumbs = [
+        { name: 'Home', url: 'https://basantech.online/' },
+        { name: 'Work', url: 'https://basantech.online/work' }
+      ];
+      break;
+    case 'insights':
+      pageTitle = 'Engineering Insights & Technical Guides — Basan Tech';
+      metaDescription = 'In-depth technical guides, software architecture teardowns, and engineering insights from Basan Tech on modern web performance, custom software, and practical AI.';
+      canonicalUrl = 'https://basantech.online/insights';
+      breadcrumbs = [
+        { name: 'Home', url: 'https://basantech.online/' },
+        { name: 'Insights', url: 'https://basantech.online/insights' }
+      ];
+      break;
+    case 'insight-detail': {
+      const currentArticle = INSIGHTS_DATA.find(a => a.slug === selectedArticleSlug) || INSIGHTS_DATA[0];
+      if (currentArticle) {
+        pageTitle = `${currentArticle.title} — Basan Tech Engineering`;
+        metaDescription = currentArticle.description;
+        canonicalUrl = `https://basantech.online/insights/${currentArticle.slug}`;
+        breadcrumbs = [
+          { name: 'Home', url: 'https://basantech.online/' },
+          { name: 'Insights', url: 'https://basantech.online/insights' },
+          { name: currentArticle.title, url: canonicalUrl }
+        ];
+      } else {
+        pageTitle = 'Engineering Insights & Articles — Basan Tech';
+        metaDescription = 'In-depth technical guides, software architecture teardowns, and engineering insights from Basan Tech.';
+        canonicalUrl = 'https://basantech.online/insights';
+        breadcrumbs = [
+          { name: 'Home', url: 'https://basantech.online/' },
+          { name: 'Insights', url: 'https://basantech.online/insights' }
+        ];
+      }
+      break;
+    }
+    case 'about':
+      pageTitle = 'About Basan Tech — Engineering Studio | Palanpur, Gujarat';
+      metaDescription = 'Learn about Basan Tech, an engineering-led software company in Palanpur, Gujarat, dedicated to clean code, craftsman-level quality, and 100% client IP ownership.';
+      canonicalUrl = 'https://basantech.online/about';
+      breadcrumbs = [
+        { name: 'Home', url: 'https://basantech.online/' },
+        { name: 'About Us', url: 'https://basantech.online/about' }
+      ];
+      break;
+    case 'testimonials':
+      pageTitle = 'Client Commitments & Project Outcomes — Basan Tech';
+      metaDescription = 'See our client commitments and explore the software, websites, and digital platforms Basan Tech has delivered.';
+      canonicalUrl = 'https://basantech.online/testimonials';
+      breadcrumbs = [
+        { name: 'Home', url: 'https://basantech.online/' },
+        { name: 'Client Commitments', url: 'https://basantech.online/testimonials' }
+      ];
+      break;
+    case 'contact':
+      pageTitle = 'Contact Basan Tech — Start a Project & Request a Free Quote';
+      metaDescription = 'Contact Basan Tech for custom software, web, and mobile app development inquiries. Direct developer consultation, transparent pricing, and zero sales bureaucracy.';
+      canonicalUrl = 'https://basantech.online/contact';
+      breadcrumbs = [
+        { name: 'Home', url: 'https://basantech.online/' },
+        { name: 'Contact Us', url: 'https://basantech.online/contact' }
+      ];
+      break;
+    case 'privacy':
+      pageTitle = 'Privacy Policy — Data Protection & Confidentiality | Basan Tech';
+      metaDescription = 'Review the privacy policy and data governance practices of Basan Tech, ensuring complete confidentiality for client source code, project data, and personal information.';
+      canonicalUrl = 'https://basantech.online/privacy-policy';
+      breadcrumbs = [
+        { name: 'Home', url: 'https://basantech.online/' },
+        { name: 'Privacy Policy', url: 'https://basantech.online/privacy-policy' }
+      ];
+      break;
+    case 'terms':
+      pageTitle = 'Terms of Service — Engagement & IP Ownership | Basan Tech';
+      metaDescription = 'Review the terms of service governing software development engagements, 100% client IP transfer, sprint delivery, and 30-day warranty commitments with Basan Tech.';
+      canonicalUrl = 'https://basantech.online/terms-of-service';
+      breadcrumbs = [
+        { name: 'Home', url: 'https://basantech.online/' },
+        { name: 'Terms of Service', url: 'https://basantech.online/terms-of-service' }
+      ];
+      break;
+    default:
+      pageTitle = 'Basan Tech — Custom Software, Web & Mobile App Development Studio';
+      metaDescription = 'Basan Tech is an engineering studio building custom software, high-performance web applications, mobile apps, and AI solutions with 100% client code ownership.';
+      canonicalUrl = 'https://basantech.online/';
+      breadcrumbs = [{ name: 'Home', url: 'https://basantech.online/' }];
+  }
+  return { pageTitle, metaDescription, canonicalUrl, breadcrumbs };
+}
+
+export default function App({ initialPath = '/', initialHash = '' }: {
+  initialPath?: string;
+  initialHash?: string;
+}) {
+  const initialRoute = getRouteFromLocation(initialPath, initialHash);
   const [currentPage, setCurrentPage] = useState<PageView>(initialRoute.page);
   const [selectedServiceId, setSelectedServiceId] = useState<ServiceId | undefined>(initialRoute.serviceId);
   const [selectedArticleSlug, setSelectedArticleSlug] = useState<string>(initialRoute.articleSlug || 'building-sub-second-web-platforms-react-19-vite-2026');
-  const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(null);
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
 
   // Listen to popstate (browser back/forward buttons) and hashchange
   useEffect(() => {
     const handleLocationChange = () => {
-      const route = getRouteFromLocation();
+      const route = getRouteFromLocation(window.location.pathname, window.location.hash);
       setCurrentPage(route.page);
       if (route.serviceId) {
         setSelectedServiceId(route.serviceId);
@@ -188,142 +333,9 @@ export default function App() {
 
   // Update browser tab document.title, meta descriptions, Open Graph, Twitter tags, and BreadcrumbList schema consistently across pages
   useEffect(() => {
-    let pageTitle = 'Basan Tech — Custom Software, Web & Mobile App Development Studio';
-    let metaDescription = 'Basan Tech is an engineering studio building custom software, high-performance web applications, mobile apps, and AI solutions with 100% client code ownership.';
-    let canonicalUrl = 'https://basantech.online/';
-    let breadcrumbs: { name: string; url: string }[] = [
-      { name: 'Home', url: 'https://basantech.online/' }
-    ];
-
-    switch (currentPage) {
-      case 'home':
-        pageTitle = 'Basan Tech — Custom Software, Web & Mobile App Development Studio';
-        metaDescription = 'Basan Tech is an engineering studio building custom software, high-performance web applications, mobile apps, and AI solutions with 100% client code ownership.';
-        canonicalUrl = 'https://basantech.online/';
-        breadcrumbs = [{ name: 'Home', url: 'https://basantech.online/' }];
-        break;
-      case 'services':
-        pageTitle = 'Engineering Services & Digital Solutions — Basan Tech';
-        metaDescription = 'Explore Basan Tech software engineering practices: custom web development, mobile applications, bespoke software, desktop systems, e-commerce, and AI solutions.';
-        canonicalUrl = 'https://basantech.online/services';
-        breadcrumbs = [
-          { name: 'Home', url: 'https://basantech.online/' },
-          { name: 'Services', url: 'https://basantech.online/services' }
-        ];
-        break;
-      case 'service-detail': {
-        const currentService = SERVICES_DATA.find(s => s.id === selectedServiceId);
-        if (currentService) {
-          pageTitle = `${currentService.title} Services — Basan Tech`;
-          metaDescription = `Basan Tech engineers high-performance ${currentService.title.toLowerCase()}: ${currentService.shortDescription}`;
-          canonicalUrl = `https://basantech.online/services/${currentService.id}`;
-          breadcrumbs = [
-            { name: 'Home', url: 'https://basantech.online/' },
-            { name: 'Services', url: 'https://basantech.online/services' },
-            { name: currentService.title, url: canonicalUrl }
-          ];
-        } else {
-          pageTitle = 'Software Engineering Services — Basan Tech';
-          metaDescription = 'Explore custom software, mobile apps, and web application engineering services by Basan Tech.';
-          canonicalUrl = 'https://basantech.online/services';
-          breadcrumbs = [
-            { name: 'Home', url: 'https://basantech.online/' },
-            { name: 'Services', url: 'https://basantech.online/services' }
-          ];
-        }
-        break;
-      }
-      case 'portfolio':
-        pageTitle = 'Work & Case Studies — Live Software & Web Platforms | Basan Tech';
-        metaDescription = 'Explore production software, clinical CRMs, e-commerce platforms, and web applications engineered by Basan Tech. Verified client case studies and live platforms.';
-        canonicalUrl = 'https://basantech.online/work';
-        breadcrumbs = [
-          { name: 'Home', url: 'https://basantech.online/' },
-          { name: 'Work', url: 'https://basantech.online/work' }
-        ];
-        break;
-      case 'insights':
-        pageTitle = 'Engineering Insights & Technical Guides — Basan Tech';
-        metaDescription = 'In-depth technical guides, software architecture teardowns, and engineering insights from Basan Tech on modern web performance, custom software, and practical AI.';
-        canonicalUrl = 'https://basantech.online/insights';
-        breadcrumbs = [
-          { name: 'Home', url: 'https://basantech.online/' },
-          { name: 'Insights', url: 'https://basantech.online/insights' }
-        ];
-        break;
-      case 'insight-detail': {
-        const currentArticle = INSIGHTS_DATA.find(a => a.slug === selectedArticleSlug) || INSIGHTS_DATA[0];
-        if (currentArticle) {
-          pageTitle = `${currentArticle.title} — Basan Tech Engineering`;
-          metaDescription = currentArticle.description;
-          canonicalUrl = `https://basantech.online/insights/${currentArticle.slug}`;
-          breadcrumbs = [
-            { name: 'Home', url: 'https://basantech.online/' },
-            { name: 'Insights', url: 'https://basantech.online/insights' },
-            { name: currentArticle.title, url: canonicalUrl }
-          ];
-        } else {
-          pageTitle = 'Engineering Insights & Articles — Basan Tech';
-          metaDescription = 'In-depth technical guides, software architecture teardowns, and engineering insights from Basan Tech.';
-          canonicalUrl = 'https://basantech.online/insights';
-          breadcrumbs = [
-            { name: 'Home', url: 'https://basantech.online/' },
-            { name: 'Insights', url: 'https://basantech.online/insights' }
-          ];
-        }
-        break;
-      }
-      case 'about':
-        pageTitle = 'About Basan Tech — Engineering Studio | Palanpur, Gujarat';
-        metaDescription = 'Learn about Basan Tech, an engineering-led software company in Palanpur, Gujarat, dedicated to clean code, craftsman-level quality, and 100% client IP ownership.';
-        canonicalUrl = 'https://basantech.online/about';
-        breadcrumbs = [
-          { name: 'Home', url: 'https://basantech.online/' },
-          { name: 'About Us', url: 'https://basantech.online/about' }
-        ];
-        break;
-      case 'testimonials':
-        pageTitle = 'Client Reviews & Verified Deliveries — Basan Tech';
-        metaDescription = 'Read verified client reviews, project outcomes, and testimonials from founders who trusted Basan Tech to build, launch, and scale their digital platforms.';
-        canonicalUrl = 'https://basantech.online/testimonials';
-        breadcrumbs = [
-          { name: 'Home', url: 'https://basantech.online/' },
-          { name: 'Testimonials', url: 'https://basantech.online/testimonials' }
-        ];
-        break;
-      case 'contact':
-        pageTitle = 'Contact Basan Tech — Start a Project & Request a Free Quote';
-        metaDescription = 'Contact Basan Tech for custom software, web, and mobile app development inquiries. Direct developer consultation, transparent pricing, and zero sales bureaucracy.';
-        canonicalUrl = 'https://basantech.online/contact';
-        breadcrumbs = [
-          { name: 'Home', url: 'https://basantech.online/' },
-          { name: 'Contact Us', url: 'https://basantech.online/contact' }
-        ];
-        break;
-      case 'privacy':
-        pageTitle = 'Privacy Policy — Data Protection & Confidentiality | Basan Tech';
-        metaDescription = 'Review the privacy policy and data governance practices of Basan Tech, ensuring complete confidentiality for client source code, project data, and personal information.';
-        canonicalUrl = 'https://basantech.online/privacy-policy';
-        breadcrumbs = [
-          { name: 'Home', url: 'https://basantech.online/' },
-          { name: 'Privacy Policy', url: 'https://basantech.online/privacy-policy' }
-        ];
-        break;
-      case 'terms':
-        pageTitle = 'Terms of Service — Engagement & IP Ownership | Basan Tech';
-        metaDescription = 'Review the terms of service governing software development engagements, 100% client IP transfer, sprint delivery, and 30-day warranty commitments with Basan Tech.';
-        canonicalUrl = 'https://basantech.online/terms-of-service';
-        breadcrumbs = [
-          { name: 'Home', url: 'https://basantech.online/' },
-          { name: 'Terms of Service', url: 'https://basantech.online/terms-of-service' }
-        ];
-        break;
-      default:
-        pageTitle = 'Basan Tech — Custom Software, Web & Mobile App Development Studio';
-        metaDescription = 'Basan Tech is an engineering studio building custom software, high-performance web applications, mobile apps, and AI solutions with 100% client code ownership.';
-        canonicalUrl = 'https://basantech.online/';
-        breadcrumbs = [{ name: 'Home', url: 'https://basantech.online/' }];
-    }
+    const { pageTitle, metaDescription, canonicalUrl, breadcrumbs } = getPageMetadata(
+      currentPage, selectedServiceId, selectedArticleSlug
+    );
 
     // Set page title
     document.title = pageTitle;
@@ -529,7 +541,7 @@ export default function App() {
       <Footer onNavigate={handleNavigate} />
 
       {/* Production AI Chatbot Widget */}
-      <ChatWidget onNavigate={handleNavigate} />
+      {mounted && <ChatWidget onNavigate={handleNavigate} />}
 
     </div>
   );
