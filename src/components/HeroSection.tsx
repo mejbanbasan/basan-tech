@@ -19,7 +19,7 @@ interface HeroSectionProps {
 
 export const HeroSection: React.FC<HeroSectionProps> = ({ onNavigate }) => {
   return (
-    <section id="hero-section" className="relative min-h-[85vh] pt-24 sm:pt-28 pb-12 sm:pb-16 flex flex-col justify-center bg-slate-50/60 border-b border-slate-200">
+    <section id="hero-section" className="relative min-h-[85vh] pt-24 sm:pt-32 pb-12 sm:pb-16 flex flex-col justify-center bg-slate-50/60 border-b border-slate-200">
 
       {/* Subtle ambient background grid with brand navy tint */}
       <div className="absolute inset-0 bg-grid-pattern opacity-50 pointer-events-none" />
@@ -35,15 +35,15 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onNavigate }) => {
         </div>
 
         {/* Hero Title & Pitch */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start mb-8 sm:mb-12">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start mb-10 sm:mb-16">
 
           <div className="lg:col-span-8 space-y-6">
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-[#022A4E] leading-[1.08]">
-              Websites, Apps &amp; <span className="text-[#00976C]">Custom Software</span> for Businesses
+            <h1 className="text-4xl sm:text-6xl lg:text-7xl font-bold tracking-tight text-[#022A4E] leading-[1.08]">
+              Basan Tech — Engineering <span className="text-[#00976C]">bespoke software</span>, web apps, and digital platforms.
             </h1>
 
             <p className="text-lg sm:text-xl text-slate-600 font-normal leading-relaxed max-w-2xl">
-              We build responsive websites, mobile apps, online stores, and business software. Work directly with the developers who build your project.
+              Basan Tech builds clean, reliable, and high-performance digital solutions. We partner with founders and businesses to engineer <strong className="text-[#022A4E] font-semibold">Custom Software</strong>, <strong className="text-[#022A4E] font-semibold">Web Applications</strong>, <strong className="text-[#022A4E] font-semibold">Mobile Apps</strong>, and <strong className="text-[#022A4E] font-semibold">AI Solutions</strong> focused on long-term value.
             </p>
 
             <div className="flex flex-wrap items-center gap-4 pt-2">
@@ -53,7 +53,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onNavigate }) => {
                 onClick={(e) => { e.preventDefault(); onNavigate('contact'); }}
                 className="px-7 py-3.5 rounded-full text-sm font-bold text-white bg-[#00976C] hover:bg-[#00825B] transition-all duration-200 flex items-center gap-2 shadow-sm hover:shadow-md hover:scale-[1.01] cursor-pointer"
               >
-                <span>Get a Free Quote</span>
+                <span>Initiate Project Inquiry</span>
                 <ArrowUpRight className="w-4 h-4 text-emerald-100" />
               </a>
 
@@ -63,7 +63,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onNavigate }) => {
                 onClick={(e) => { e.preventDefault(); onNavigate('portfolio'); }}
                 className="px-7 py-3.5 rounded-full text-sm font-semibold text-[#022A4E] hover:text-[#00976C] bg-white hover:bg-emerald-50/40 border border-slate-300 hover:border-[#00976C] transition-colors flex items-center gap-2 shadow-2xs cursor-pointer"
               >
-                <span>View Our Work</span>
+                <span>View Real Work &amp; Case Studies</span>
                 <ArrowRight className="w-4 h-4 text-[#00976C]" />
               </a>
             </div>
