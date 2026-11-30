@@ -274,3 +274,18 @@
 .animate-marquee-scroll:active {
   animation-play-state: paused;
 }
+/* Keep browser-filled contact fields legible in the site's light form. */
+#contact-section form {
+  color-scheme: light;
+}
+
+#contact-section input:autofill {
+  box-shadow: 0 0 0 1000px #fff inset;
+  -webkit-text-fill-color: #022a4e;
+  caret-color: #022a4e;
+}
+
+#contact-section input:autofill:focus {
+  outline: 2px solid #00976c;
+  outline-offset: 2px;
+}
